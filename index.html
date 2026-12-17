@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>แอปกรอก ภ.ง.ด.50 → PDF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1c2733;--mut:#64707d;--line:#d9dee4;--bg:#f4f6f8;--pri:#1f4e8c;--pri2:#e8f0fb;--inp:#fff8d6;--ok:#16794c;--bad:#b3261e}
+*{box-sizing:border-box}
+body{margin:0;font-family:'Sarabun','Loma','Noto Sans Thai',sans-serif;color:var(--ink);background:var(--bg);font-size:15px}
+header.top{position:sticky;top:0;z-index:5;background:var(--pri);color:#fff;display:flex;gap:12px;align-items:center;padding:10px 16px;flex-wrap:wrap}
+header.top h1{font-size:18px;margin:0;font-weight:600;flex:1;min-width:220px}
+button,.btn{font:inherit;border:1px solid transparent;border-radius:8px;padding:7px 14px;cursor:pointer;background:#fff;color:var(--pri);font-weight:600}
+button.pdf{background:#ffd54a;color:#3b2d00}
+button.ghost{background:transparent;color:#fff;border-color:#ffffff88}
+.wrap{display:grid;grid-template-columns:250px 1fr;gap:16px;max-width:1200px;margin:16px auto;padding:0 12px}
+nav{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;height:fit-content;position:sticky;top:64px}
+nav a{display:block;padding:7px 10px;border-radius:8px;color:var(--ink);text-decoration:none;cursor:pointer;font-size:14px}
+nav a.on{background:var(--pri2);color:var(--pri);font-weight:600}
+nav a:hover{background:#f0f3f6}
+main{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;min-width:0}
+main h2{margin:0 0 4px;font-size:19px;color:var(--pri)}
+.sub{color:var(--mut);margin:0 0 14px;font-size:13px}
+table.t{width:100%;border-collapse:collapse}
+table.t th{background:var(--pri2);text-align:center;font-weight:600;padding:7px;border:1px solid var(--line);font-size:13px}
+table.t td{border:1px solid var(--line);padding:4px 7px;vertical-align:middle}
+td.no{width:52px;text-align:center;color:var(--mut)}
+td.num{text-align:right;width:150px;font-variant-numeric:tabular-nums}
+tr.calc td{background:#f7f9fb;font-weight:600}
+tr.grp td{background:#fafbfc;font-weight:600;color:var(--pri)}
+input.money,input.txt,select,input[type=date]{font:inherit;width:100%;padding:5px 7px;border:1px solid #e0cf7a;background:var(--inp);border-radius:6px}
+input.money{text-align:right}
+input.txt,select,input[type=date]{background:var(--inp)}
+.form2{display:grid;grid-template-columns:220px 1fr;gap:8px 12px;align-items:center}
+.form2 label{color:#33404d}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600}
+.ok{background:#e1f5ea;color:var(--ok)}.bad{background:#fde6e4;color:var(--bad)}
+.sum{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-top:16px}
+.sum div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fafbfc}
+.sum small{color:var(--mut);display:block}.sum b{font-size:18px}
+.hint{font-size:12.5px;color:var(--mut);margin-top:8px}
+.nav2{display:flex;justify-content:space-between;margin-top:18px}
+.nav2 button{background:var(--pri2)}
+#printRoot{display:none}
+@media (max-width:820px){.wrap{grid-template-columns:1fr}nav{position:static;display:flex;flex-wrap:wrap}.form2{grid-template-columns:1fr}td.num{width:110px}}
+
+/* ---------- PRINT / PDF ---------- */
+@page{size:A4;margin:12mm 12mm}
+@media print{
+  body{background:#fff;font-size:11.5pt}
+  header.top,.wrap{display:none!important}
+  #printRoot{display:block}
+  .pg{page-break-after:always;break-after:page}
+  .pg:last-child{page-break-after:auto}
+}
+#printRoot .pg h2{font-size:14pt;text-align:center;margin:0 0 2px;color:#000}
+#printRoot .pg .co{text-align:center;font-size:10.5pt;margin-bottom:8px;color:#222}
+#printRoot table{width:100%;border-collapse:collapse;font-size:9.6pt;line-height:1.2}
+#printRoot th,#printRoot td{border:.6pt solid #444;padding:1.3pt 4pt}
+#printRoot th{background:#e9edf2;font-weight:600}
+#printRoot td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+#printRoot td.c{text-align:center}
+#printRoot tr.b td{font-weight:700;background:#f3f5f7}
+#printRoot tr.g td{font-weight:600}
+#printRoot .kv{width:100%;font-size:11pt}
+#printRoot .kv td{border:none;border-bottom:.4pt dotted #888;padding:3pt 4pt}
+#printRoot .kv td:first-child{width:38%;color:#333}
+#printRoot .sign{margin-top:36pt;text-align:right;font-size:11pt;line-height:2}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>แอปกรอก ภ.ง.ด.50 (แบบแสดงรายการภาษีเงินได้นิติบุคคล) → PDF</h1>
+  <button class="ghost" id="bOpen">เปิดไฟล์ข้อมูล</button>
+  <button class="ghost" id="bSave">บันทึกข้อมูล (.json)</button>
+  <button class="ghost" id="bClear">ล้างข้อมูล</button>
+  <button class="pdf" id="bPdf">ออกเป็น PDF</button>
+  <input type="file" id="fileIn" accept=".json" hidden>
+</header>
+<div class="wrap">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div id="printRoot"></div>
+
+<script>
+'use strict';
+/* ====================== โครงสร้างแบบ (ตามไฟล์ Excel ภงด.50_แบบฟอร์ม.xlsx) ====================== */
+const N = x => { const v = parseFloat(String(x ?? '').replace(/,/g,'')); return isFinite(v) ? v : 0; };
+const rows = {};   // sheet id -> array of row defs
+const T = (k,label,o={}) => ({k,label,no:o.no ?? k,...o});
+const IN = (k,label,o) => T(k,label,{in:true,...o});
+const F  = (k,label,f,o) => T(k,label,{f,calc:true,...o});
+const G  = (k,label,o) => T(k,label,{grp:true,...o});
+const V = (sh,k,col) => val(sh,k,col);
+
+rows.s4 = [
+  IN('1','สินค้าคงเหลือ ณ วันเริ่มรอบระยะเวลาบัญชี'),
+  IN('2','ซื้อสินค้า'),
+  F('3','ต้นทุนผลิต/ต้นทุนการให้บริการ (จากรายการที่ 5 ข้อ 17)',c=>V('s5','17',c)),
+  IN('4','ค่าแห่งกู๊ดวิลล์ ค่าแห่งลิขสิทธิ์ หรือสิทธิอย่างอื่น'),
+  IN('5','ค่าใช้จ่ายอื่นๆ ในการซื้อสินค้า'),
+  F('6','รวม 3 ถึง 5',c=>V('s4','3',c)+V('s4','4',c)+V('s4','5',c)),
+  F('7','รวม (1 + 2 + 6)',c=>V('s4','1',c)+V('s4','2',c)+V('s4','6',c)),
+  IN('8','หัก สินค้าคงเหลือ ณ วันสุดท้ายของรอบระยะเวลาบัญชี'),
+  F('9','ต้นทุนขายหรือรายจ่ายเพื่อคำนวณกำไรขั้นต้น (7 - 8)',c=>V('s4','7',c)-V('s4','8',c),{bold:true}),
+];
+rows.s5 = [
+  IN('1','วัตถุดิบ และวัสดุคงเหลือ ณ วันเริ่มรอบระยะเวลาบัญชี'),
+  IN('2','ซื้อวัตถุดิบ และวัสดุ'),
+  IN('3','ค่าใช้จ่ายอื่นๆ ในการซื้อวัตถุดิบ และวัสดุ'),
+  F('4','รวม 1 ถึง 3',c=>V('s5','1',c)+V('s5','2',c)+V('s5','3',c)),
+  IN('5','หัก วัตถุดิบ และวัสดุคงเหลือ ณ วันสุดท้ายของรอบระยะเวลาบัญชี'),
+  F('6','ต้นทุนวัตถุดิบและวัสดุใช้ไป (4 - 5)',c=>V('s5','4',c)-V('s5','5',c)),
+  IN('7','งานระหว่างทำ หรือสินค้าระหว่างผลิตคงเหลือ ณ วันเริ่มรอบระยะเวลาบัญชี'),
+  IN('8','เงินเดือน และค่าจ้างแรงงาน'),
+  IN('9','ค่าแห่งกู๊ดวิลล์ ค่าแห่งลิขสิทธิ์ หรือสิทธิอย่างอื่น'),
+  IN('10','ค่าเชื้อเพลิงหรือพลังงาน'),
+  IN('11','ค่าภาชนะบรรจุ ค่าหีบห่อ'),
+  IN('12','ค่าสึกหรอและค่าเสื่อมราคา'),
+  IN('13','ค่าใช้จ่ายในการผลิต/การให้บริการ อื่นๆ'),
+  F('14','รวม 8 ถึง 13',c=>['8','9','10','11','12','13'].reduce((a,k)=>a+V('s5',k,c),0)),
+  F('15','รวม (6 + 7 + 14)',c=>V('s5','6',c)+V('s5','7',c)+V('s5','14',c)),
+  IN('16','หัก งานระหว่างทำหรือสินค้าระหว่างผลิตคงเหลือ ณ วันสุดท้ายของรอบระยะเวลาบัญชี'),
+  F('17','ต้นทุนผลิต/ต้นทุนการให้บริการ (15 - 16)',c=>V('s5','15',c)-V('s5','16',c),{bold:true}),
+];
+rows.s6 = [
+  IN('1','กำไรจากการจำหน่ายทรัพย์สิน'),
+  IN('2','กำไรจากอัตราแลกเปลี่ยนเงินตรา'),
+  IN('3','ดอกเบี้ยรับ'),
+  IN('4','เงินปันผลหรือส่วนแบ่งกำไร'),
+  IN('5','เงินชดเชยค่าภาษีอากร'),
+  IN('6','รายได้อื่นที่นอกเหนือจาก 1 ถึง 5'),
+  F('7','รวม 1 ถึง 6',c=>['1','2','3','4','5','6'].reduce((a,k)=>a+V('s6',k,c),0),{bold:true}),
+];
+rows.s7 = [
+  IN('1','ขาดทุนจากการจำหน่ายทรัพย์สิน'),
+  IN('2','ขาดทุนจากอัตราแลกเปลี่ยนเงินตรา'),
+  IN('3','ต้นทุนทางการเงิน'),
+  IN('4','รายจ่ายอื่นที่นอกเหนือจาก 1 ถึง 3'),
+  F('5','รวม 1 ถึง 4',c=>['1','2','3','4'].reduce((a,k)=>a+V('s7',k,c),0),{bold:true}),
+];
+const s8names = ['รายจ่ายเกี่ยวกับพนักงาน','ค่าตอบแทนกรรมการ','ค่าไฟฟ้า ค่าประปา ค่าโทรศัพท์','ค่าพาหนะ รายจ่ายในการเดินทาง ค่าที่พัก','ค่าระวาง ค่าขนส่ง','ค่าเช่า','ค่าซ่อมแซม','ค่ารับรอง','ค่านายหน้า ค่าโฆษณา ค่าส่งเสริมการขาย','ค่าภาษีธุรกิจเฉพาะ (รวมรายได้ส่วนท้องถิ่น)','ค่าภาษีอากรอื่นๆ','ต้นทุนทางการเงิน','ค่าทำบัญชี','ค่าสอบบัญชี','รายจ่ายเพื่อสนับสนุนการศึกษา','รายจ่ายเพื่อสนับสนุนด้านการเรียนรู้และนันทนาการ','รายจ่ายในการจัดหาหนังสือหรือสื่ออิเล็กทรอนิกส์เพื่อสถานศึกษา','รายจ่ายในการจัดให้คนพิการได้รับสิทธิประโยชน์','รายจ่ายเพื่อพัฒนาครู คณาจารย์ และบุคลากรทางการศึกษา','รายจ่ายในการจัดตั้งศูนย์พัฒนาเด็กเล็กในสังกัด อปท.','รายจ่ายเพื่อโครงการฝึกอบรมอาชีพฯ','รายจ่ายบริจาคให้แก่สถานศึกษา','รายจ่ายบริจาคให้แก่องค์กรกีฬา','รายจ่ายเพื่อการกุศลสาธารณะฯ','รายจ่ายเพื่อการศึกษาหรือเพื่อการกีฬา','ค่าธรรมเนียมในการให้คำแนะนำและปรึกษา','ค่าธรรมเนียมอื่นๆ','หนี้สูญ','ค่าสึกหรอและค่าเสื่อมราคาของทรัพย์สิน','รายจ่ายอื่นที่นอกเหนือจาก 1 ถึง 29'];
+rows.s8 = s8names.map((n,i)=>IN(String(i+1),n)).concat([
+  F('31','รวม 1 ถึง 30',c=>s8names.reduce((a,_,i)=>a+V('s8',String(i+1),c),0),{bold:true})]);
+rows.s9 = [
+  IN('1','ภาษีเงินได้บริษัทหรือห้างหุ้นส่วนนิติบุคคล'),
+  IN('2','ค่ารับรอง'),
+  IN('3','หนี้สูญ'),
+  IN('4','เงินสำรอง'),
+  F('5','รายจ่ายตามรายการที่ 8 ข้อ 15 ถึง 23 (ดึงจากรายการที่ 8)',c=>{let s=0;for(let i=15;i<=23;i++)s+=V('s8',String(i),c);return s;}),
+  IN('6','รายจ่ายที่ไม่ให้ถือเป็นรายจ่ายฯ อื่นๆ'),
+  F('7','รวม 1 ถึง 6',c=>['1','2','3','4','5','6'].reduce((a,k)=>a+V('s9',k,c),0),{bold:true}),
+];
+const s10n = ['รายจ่ายค่าอุปกรณ์ที่มีผลต่อการประหยัดพลังงาน','รายจ่ายในการส่งลูกจ้างเข้ารับการศึกษาและฝึกอบรม','รายจ่ายค่าจ้างเพื่อทำการวิจัยและพัฒนาเทคโนโลยี','รายจ่ายที่ได้รับสิทธิจากการส่งเสริมการลงทุน','รายจ่ายเพื่อสนับสนุนการศึกษา','รายจ่ายเพื่อสนับสนุนด้านการเรียนรู้และนันทนาการ','รายจ่ายในการจัดหาหนังสือหรือสื่ออิเล็กทรอนิกส์ของกิจการ','รายจ่ายในการจ้างคนพิการ','รายจ่ายค่าจัดให้มีอุปกรณ์สิ่งอำนวยความสะดวกหรือบริการฯ ให้แก่คนพิการ','รายจ่ายในการจัดหาหนังสือหรือสื่ออิเล็กทรอนิกส์เพื่อสถานศึกษา','รายจ่ายในการจัดให้คนพิการได้รับสิทธิประโยชน์','รายจ่ายเพื่อพัฒนาครู คณาจารย์ และบุคลากรทางการศึกษา','รายจ่ายในการจัดตั้งศูนย์พัฒนาเด็กเล็กในสังกัด อปท.','รายจ่ายเพื่อโครงการฝึกอบรมอาชีพฯ','รายจ่ายในการจ้างคนพิการเกินกว่าร้อยละ 60 ของลูกจ้าง','รายจ่ายในการจัดตั้งสถานรับเลี้ยงเด็กเพื่อเป็นสวัสดิการฯ','รายจ่ายค่าจ้างส่วนต่างจากเดิมที่ไม่เกิน 300 บาท','รายจ่ายบริจาคให้แก่สถานศึกษา','รายจ่ายบริจาคให้แก่องค์กรกีฬา','รายจ่ายอื่นที่นอกเหนือจาก 2.1 ถึง 2.19'];
+rows.s10 = [
+  IN('1','รายได้ส่วนที่ได้รับการยกเว้นภาษีฯ'),
+  G('2','รายจ่ายที่มีสิทธิหักได้เพิ่มขึ้นจากรายจ่ายที่จ่ายจริง'),
+  ...s10n.map((n,i)=>IN('2.'+(i+1),n)),
+  F('3','รวม (2.1 ถึง 2.20)',c=>s10n.reduce((a,_,i)=>a+V('s10','2.'+(i+1),c),0)),
+  IN('4','รายการปรับปรุงอื่นๆ'),
+  F('5','รวม (1 + 3 + 4)',c=>V('s10','1',c)+V('s10','3',c)+V('s10','4',c),{bold:true}),
+];
+const s3x = ['รายจ่ายเพื่อสนับสนุนการศึกษา','รายจ่ายเพื่อสนับสนุนด้านการเรียนรู้และนันทนาการ','รายจ่ายในการจัดหาหนังสือหรือสื่ออิเล็กทรอนิกส์เพื่อสถานศึกษา','รายจ่ายในการจัดให้คนพิการได้รับสิทธิประโยชน์','รายจ่ายเพื่อพัฒนาครู คณาจารย์ และบุคลากรทางการศึกษา','รายจ่ายในการจัดตั้งศูนย์พัฒนาเด็กเล็กในสังกัด อปท.','รายจ่ายเพื่อโครงการฝึกอบรมอาชีพฯ','รายจ่ายบริจาคให้แก่สถานศึกษา','รายจ่ายบริจาคให้แก่องค์กรกีฬา'];
+rows.s3 = [
+  IN('1','รายได้โดยตรงจากการประกอบกิจการ'),
+  F('2','หัก ต้นทุนขายหรือรายจ่ายเพื่อคำนวณกำไรขั้นต้น (จากรายการที่ 4 ข้อ 9)',c=>V('s4','9',c)),
+  F('3','กำไรขั้นต้น / (ขาดทุนขั้นต้น)',c=>V('s3','1',c)-V('s3','2',c)),
+  F('4','บวก รายได้อื่น (จากรายการที่ 6 ข้อ 7)',c=>V('s6','7',c)),
+  F('5','รวม (3 + 4)',c=>V('s3','3',c)+V('s3','4',c)),
+  F('6','หัก รายจ่ายอื่น (จากรายการที่ 7 ข้อ 5)',c=>V('s7','5',c)),
+  F('7','รวม (5 - 6)',c=>V('s3','5',c)-V('s3','6',c)),
+  F('8','หัก รายจ่ายในการขายและบริหาร (จากรายการที่ 8 ข้อ 31)',c=>V('s8','31',c)),
+  F('9','กำไรสุทธิ / (ขาดทุนสุทธิ) ตามบัญชีกำไรขาดทุน',c=>V('s3','7',c)-V('s3','8',c),{bold:true}),
+  IN('10','บวก รายได้ที่ให้ถือเป็นรายได้ตามประมวลรัษฎากร'),
+  F('11','บวก รายจ่ายที่ไม่ให้ถือเป็นรายจ่ายตามประมวลรัษฎากร (จากรายการที่ 9 ข้อ 7)',c=>V('s9','7',c)),
+  F('12','รวม (9 + 10 + 11)',c=>V('s3','9',c)+V('s3','10',c)+V('s3','11',c)),
+  F('13','หัก รายได้ที่ได้รับการยกเว้นภาษีฯ หรือรายจ่ายที่มีสิทธิหักได้เพิ่มขึ้น (จากรายการที่ 10 ข้อ 5)',c=>V('s10','5',c)),
+  F('14','รวม (12 - 13)',c=>V('s3','12',c)-V('s3','13',c)),
+  F('15','หัก ขาดทุนสุทธิที่มีสิทธินำมาหักตามกฎหมาย (จากรายการที่ 11)',c=>Math.max(0,Math.min(V('s3','14',c),N(lossTot(c))))),
+  F('16','รวม (14 - 15)',c=>V('s3','14',c)-V('s3','15',c)),
+  G('17','บวก รายจ่ายส่วนที่เกินร้อยละ 10 ของกำไรสุทธิ :',{no:'17'}),
+  ...s3x.map((n,i)=>IN('17.'+(i+1),n)),
+  F('17s','รวมรายจ่ายส่วนที่เกินร้อยละ 10 (17.1 - 17.9)',c=>s3x.reduce((a,_,i)=>a+V('s3','17.'+(i+1),c),0),{no:'17'}),
+  IN('18','บวก รายจ่ายเพื่อการกุศลสาธารณะฯ ส่วนที่เกินร้อยละ 2 ของกำไรสุทธิ'),
+  IN('19','บวก รายจ่ายเพื่อการศึกษาหรือเพื่อการกีฬา ส่วนที่เกินร้อยละ 2 ของกำไรสุทธิ'),
+  F('20','รวม (16 + 17 + 18 + 19) / ถ้าขาดทุน (16 - 17 - 18 - 19)',c=>V('s3','16',c)+V('s3','17s',c)+V('s3','18',c)+V('s3','19',c)),
+  F('21','กำไรสุทธิที่ต้องเสียภาษี / (ขาดทุนสุทธิ)',c=>V('s3','20',c),{bold:true}),
+];
+const TABLES = ['s3','s4','s5','s6','s7','s8','s9','s10'];
+const TITLES = {
+  cover:'ปก / ข้อมูลผู้เสียภาษี', s1:'รายการที่ 1 สิทธิประโยชน์จากการส่งเสริมการลงทุน',
+  s2:'รายการที่ 2 เงินได้ที่ต้องเสียภาษี และการคำนวณภาษี',
+  s3:'รายการที่ 3 รายได้ รายจ่าย และกำไรหรือขาดทุนสุทธิ', s4:'รายการที่ 4 ต้นทุนขายหรือรายจ่ายเพื่อคำนวณกำไรขั้นต้น',
+  s5:'รายการที่ 5 ต้นทุนผลิต/ต้นทุนการให้บริการ', s6:'รายการที่ 6 รายได้อื่น', s7:'รายการที่ 7 รายจ่ายอื่น',
+  s8:'รายการที่ 8 รายจ่ายในการขายและบริหาร', s9:'รายการที่ 9 รายจ่ายที่ไม่ให้ถือเป็นรายจ่ายตามประมวลรัษฎากร',
+  s10:'รายการที่ 10 รายได้ที่ได้รับการยกเว้นภาษีเงินได้ หรือรายจ่ายที่มีสิทธิหักได้เพิ่มขึ้น',
+  s11:'รายการที่ 11 ขาดทุนสุทธิยกมาไม่เกิน 5 รอบระยะเวลาบัญชี', s12:'รายการที่ 12 งบดุล (สินทรัพย์ หนี้สิน ส่วนของผู้ถือหุ้น)',
+  notice:'แบบแจ้งข้อความของกรรมการ/ผู้เป็นหุ้นส่วน/ผู้จัดการ'
+};
+const ORDER = ['cover','s1','s2','s3','s4','s5','s6','s7','s8','s9','s10','s11','s12','notice'];
+const FLOW = {s3:'ได้ค่าจากรายการ 4, 6, 7, 8, 9, 10, 11',s4:'ต้นทุนผลิตดึงจากรายการ 5',s9:'ข้อ 5 ดึงจากรายการ 8 ข้อ 15–23 อัตโนมัติ'};
+
+/* ----- ข้อมูลรายการ 2, 11, 12 ----- */
+const CASES = [['1.1','1.1 บริษัท/ห้างฯ ทั่วไป อัตรา 20%',0.2],['1.2','1.2 SME (ขั้นบันได 0% / 15% / 20%)',null],['1.3','1.3 สำนักงานปฏิบัติการภูมิภาค (กรอกอัตรา)',0],['1.4','1.4 ค้าน้ำมันเชื้อเพลิงนำเข้า/ส่งออก (กรอกอัตรา)',0],['1.5','1.5 เขตพัฒนาพิเศษเฉพาะกิจ (กรอกอัตรา)',0],['1.6','1.6 ศูนย์กลางจัดหาสินค้าระหว่างประเทศ (กรอกอัตรา)',0],['2','2. เสียภาษีจากยอดรายรับ อัตรา 0.5% (ได้รับอนุมัติจากกรมสรรพากร)',0.005]];
+const D2 = [['15','(1) ภาษีเงินได้ที่ได้รับยกเว้นตาม พ.ร.ฎ. (ฉบับที่ 18) หรือ (ฉบับที่ 463)'],['16','(2) ภาษีเงินได้ที่ได้รับยกเว้นตาม พ.ร.ฎ. (ฉบับที่ 300)'],['17','(3) ภาษีเงินได้หัก ณ ที่จ่าย และภาษีที่บุคคลอื่นเสียแทน'],['18','(4) ภาษีที่ชำระแล้วตามแบบ ภ.ง.ด.51 (ครึ่งปี)'],['19','(5) ภาษีในส่วนที่ได้รับการลดหย่อนอัตราให้ร้อยละ 50 ของอัตราปกติ']];
+const BS = [['A','สินทรัพย์'],['1','สินทรัพย์หมุนเวียน',1],['a1','เงินสดและรายการเทียบเท่าเงินสด'],['a2','ลูกหนี้การค้า - สุทธิ'],['a3','สินค้าคงเหลือ'],['a4','สินทรัพย์หมุนเวียนอื่น'],['2','สินทรัพย์ไม่หมุนเวียน',1],['a5','เงินให้กู้ยืมระยะยาวแก่บุคคลหรือกิจการที่เกี่ยวข้องกัน/กรรมการ/ผู้ถือหุ้น'],['a6','ที่ดิน และอาคาร หักค่าสึกหรอและค่าเสื่อมราคาแล้ว'],['a7','ทรัพย์สินอื่น หักค่าสึกหรอและค่าเสื่อมราคาแล้ว'],['a8','สิทธิการเช่าและหรือสิทธิการใช้ทรัพย์สิน'],['a9','สินทรัพย์ไม่หมุนเวียนอื่น'],['TA','รวมสินทรัพย์'],
+ ['B','หนี้สินและส่วนของผู้ถือหุ้น/ผู้เป็นหุ้นส่วน'],['1','หนี้สินหมุนเวียน',1],['l1','เงินเบิกเกินบัญชีและเงินกู้ยืมระยะสั้นจากสถาบันการเงิน'],['l2','เจ้าหนี้การค้า'],['l3','เงินกู้ยืม'],['l4','หนี้สินหมุนเวียนอื่น'],['2','หนี้สินไม่หมุนเวียน',1],['l5','เงินกู้ยืมระยะยาว'],['l6','หนี้สินไม่หมุนเวียนอื่น'],['TL','รวมหนี้สิน'],['3','ส่วนของผู้ถือหุ้น/ผู้เป็นหุ้นส่วน',1],['e1','ทุนที่ออกและชำระแล้ว'],['e2','อื่นๆ'],['e3','กำไรสะสม / (ขาดทุนสะสม)'],['TE','รวมส่วนของผู้ถือหุ้น/ผู้เป็นหุ้นส่วน'],['TLE','รวมหนี้สินและส่วนของผู้ถือหุ้น/ผู้เป็นหุ้นส่วน']];
+const NOTICE = ['ขายสินค้า/บริการ/ทรัพย์สิน ให้กู้ยืม หรือให้เช่า โดยไม่มีค่าตอบแทนหรือค่าตอบแทนต่ำกว่าราคาตลาด','ซื้อทรัพย์สิน/รายจ่ายซื้อทรัพย์สิน/ค่าบริการ ในราคาเกินปกติอย่างเป็นนัยสำคัญ','ตั้งเจ้าหนี้หรือลูกหนี้โดยไม่มีตัวตน หรือมีตัวตนแต่จำนวนเกินความเป็นจริง','ผลขาดทุนสุทธิติดต่อกันเกินกว่า 3 รอบระยะเวลาบัญชี แต่มีการขยายกิจการ/เพิ่มทุน/เพิ่มสินทรัพย์อย่างต่อเนื่อง','การหักภาษี ณ ที่จ่ายและนำส่งภาษี ได้ดำเนินการครบถ้วนแล้วหรือไม่'];
+
+/* ====================== สถานะ + คำนวณ ====================== */
+const KEY = 'pnd50-app-v1';
+let st = load();
+function blank(){ return {d:{}, cover:{}, s1:{}, s2:{case:'1.1'}, s11:[...Array(5)].map(()=>({p:'',c:'',d:'',e:'',f:''})), s12:{}, att:{}, notice:{}, cur:'cover'}; }
+function load(){ try{ const j=JSON.parse(localStorage.getItem(KEY)); if(j) return Object.assign(blank(),j);}catch(e){} return blank(); }
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} }
+const cache = {};
+function val(sh,k,col){
+  if(col==='e') return val(sh,k,'c')+val(sh,k,'d');
+  const id = sh+'|'+k+'|'+col; if(id in cache) return cache[id];
+  const r = rows[sh].find(x=>x.k===k); let v=0;
+  if(r.in) v = N(st.d[sh+'.'+k]?.[col]); else if(r.f) v = r.f(col);
+  return cache[id]=v;
+}
+function lossTot(col){ return st.s11.reduce((a,r)=>a+N(col==='c'?r.e:r.f),0); }
+function s2(){
+  const o = {}, cs = st.s2.case||'1.1';
+  const net = val('s3','21','d');
+  o.c5 = Math.max(0,net); o.c6 = Math.max(0,-net);
+  o.c7 = N(st.s2.rev);
+  o.base = cs==='2' ? o.c7 : o.c5;
+  if(cs==='1.2') o.tax = Math.max(0,Math.min(o.base,1e6)-3e5)*0.15 + Math.max(0,o.base-1e6)*0.2;
+  else { const c=CASES.find(x=>x[0]===cs); const rate = (c[2]!==0 && c[2]!==null) ? c[2] : N(st.s2['rate'+cs])/100; o.rate=rate; o.tax = o.base*rate; }
+  o.ded = D2.reduce((a,[k])=>a+N(st.s2['d'+k]),0);
+  o.c21 = N(st.s2.c21);
+  o.add = Math.max(0,o.tax-o.ded-o.c21); o.over = Math.max(0,o.ded+o.c21-o.tax);
+  o.sur = N(st.s2.sur); o.pay = o.add+o.sur; o.overT = o.over;
+  return o;
+}
+function bs(){
+  const g=k=>N(st.s12[k]);
+  const TA=['a1','a2','a3','a4','a5','a6','a7','a8','a9'].reduce((a,k)=>a+g(k),0);
+  const TL=['l1','l2','l3','l4','l5','l6'].reduce((a,k)=>a+g(k),0);
+  const TE=g('e1')+g('e2')+g('e3');
+  return {TA,TL,TE,TLE:TL+TE,diff:TA-(TL+TE)};
+}
+const money = (n,dash=true)=>{ n=+n||0; if(dash && Math.abs(n)<0.005) return '-'; const s=Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); return n<0?'('+s+')':s; };
+const esc = s => String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const thDate = s => { if(!s) return ''; const [y,m,d]=s.split('-'); const M=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.']; return `${+d} ${M[+m-1]} ${+y+543}`; };
+function tinOK(t){ t=String(t||'').replace(/\D/g,''); if(t.length!==13) return false; let s=0; for(let i=0;i<12;i++) s+=(+t[i])*(13-i); return (11-s%11)%10===+t[12]; }
+
+/* ====================== หน้าจอ ====================== */
+const $ = s => document.querySelector(s);
+function nav(){
+  $('#nav').innerHTML = ORDER.map(id=>`<a data-id="${id}" class="${st.cur===id?'on':''}">${esc(TITLES[id].replace(/^รายการที่ /,'รายการ '))}</a>`).join('');
+  $('#nav').querySelectorAll('a').forEach(a=>a.onclick=()=>{st.cur=a.dataset.id;save();render();window.scrollTo(0,0);});
+}
+const mIn = (path,get) => `<input class="money" inputmode="decimal" data-p="${path}" value="${esc(get||'')}" placeholder="0.00">`;
+function render(){
+  nav(); const id=st.cur; const m=$('#main'); let h=`<h2>${esc(TITLES[id])}</h2>`;
+  if(id==='cover') h+=coverHTML(); else if(id==='s1') h+=s1HTML(); else if(id==='s2') h+=s2HTML();
+  else if(TABLES.includes(id)) h+=tableHTML(id); else if(id==='s11') h+=s11HTML(); else if(id==='s12') h+=s12HTML(); else h+=noticeHTML();
+  const i=ORDER.indexOf(id);
+  h+=`<div class="nav2"><button ${i?'':'disabled'} data-go="${i-1}">← ก่อนหน้า</button><button ${i<ORDER.length-1?'':'disabled'} data-go="${i+1}">ถัดไป →</button></div>`;
+  m.innerHTML=h;
+  m.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{st.cur=ORDER[+b.dataset.go];save();render();window.scrollTo(0,0);});
+  bind(); refresh();
+}
+function fld(path,label,type='text',ph=''){ const v=getp(path); return `<label>${label}</label><input class="txt" type="${type}" data-p="${path}" value="${esc(v)}" placeholder="${ph}">`; }
+function getp(p){ const a=p.split('.'); let o=st; for(const k of a){ if(o==null) return ''; o=o[k]; } return o??''; }
+function setp(p,v){ const a=p.split('.'); let o=st; for(let i=0;i<a.length-1;i++){ if(o[a[i]]==null) o[a[i]]={}; o=o[a[i]]; } o[a[a.length-1]]=v; }
+function coverHTML(){
+  return `<p class="sub">ช่องสีเหลือง = กรอกข้อมูล ข้อมูลจะถูกบันทึกในเบราว์เซอร์นี้อัตโนมัติ</p><div class="form2">
+  ${fld('cover.name','ชื่อบริษัท/ห้างหุ้นส่วนนิติบุคคล')}
+  <label>เลขประจำตัวผู้เสียภาษีอากร (13 หลัก)</label><div><input class="txt" data-p="cover.tin" maxlength="13" inputmode="numeric" value="${esc(st.cover.tin||'')}"><span id="tinchk"></span></div>
+  ${fld('cover.a1','อาคาร / ห้องเลขที่ / ชั้นที่')}${fld('cover.a2','หมู่บ้าน / เลขที่ / หมู่ที่ / ตรอก-ซอย')}${fld('cover.a3','ถนน / ตำบล-แขวง')}${fld('cover.a4','อำเภอ-เขต / จังหวัด / รหัสไปรษณีย์')}${fld('cover.tel','โทรศัพท์ / เว็บไซต์')}
+  ${fld('cover.from','รอบระยะเวลาบัญชี ตั้งแต่วันที่','date')}${fld('cover.to','ถึงวันที่','date')}
+  <label>ประเภทการยื่น</label><select data-p="cover.type"><option value="">-</option><option ${st.cover.type==='ยื่นปกติ'?'selected':''}>ยื่นปกติ</option><option ${st.cover.type==='ยื่นเพิ่มเติม'?'selected':''}>ยื่นเพิ่มเติม</option></select>
+  ${fld('cover.n','ยื่นเพิ่มเติมครั้งที่')}${fld('cover.status','สถานภาพของบริษัท/ห้างฯ')}${fld('cover.biz','กิจการที่ประกอบ (เรียงตามรายได้)')}</div>
+  <div class="sum" id="sumcover"></div>`;
+}
+function s1HTML(){
+  return `<p class="sub">กรอกเฉพาะกรณีมีบัตรส่งเสริมการลงทุน (ถ้าไม่มี ปล่อยว่างได้)</p><div class="form2">
+  ${fld('s1.no','1. ตามบัตรส่งเสริมการลงทุนเลขที่')}${fld('s1.date','ลงวันที่','date')}${fld('s1.biz','2. กิจการที่ได้รับการส่งเสริมการลงทุน')}${fld('s1.isic','รหัส ISIC')}${fld('s1.right','ได้รับสิทธิประโยชน์ (ระบุ)')}${fld('s1.from','ระยะเวลา ตั้งแต่','date')}${fld('s1.to','ระยะเวลา ถึง','date')}${fld('s1.other','กิจการอื่นที่ไม่ได้รับการส่งเสริมการลงทุน (ระบุ)')}</div>`;
+}
+function tableHTML(sh){
+  let h=`<p class="sub">หน่วย: บาท ${FLOW[sh]?'· '+FLOW[sh]:''} · ช่องสีเหลือง = กรอก ช่องสีเทา = คำนวณอัตโนมัติ</p><table class="t"><tr><th>ลำดับ</th><th>รายการ</th><th>กิจการที่ได้รับยกเว้นภาษีเงินได้</th><th>กิจการที่ต้องเสียภาษีเงินได้</th><th>รวม</th></tr>`;
+  for(const r of rows[sh]){
+    if(r.grp){ h+=`<tr class="grp"><td class="no">${r.no}</td><td colspan="4">${esc(r.label)}</td></tr>`; continue; }
+    const cells = ['c','d'].map(c=> r.in ? `<td class="num">${mIn('d.'+sh+'.'+r.k+'.'+c, st.d[sh+'.'+r.k]?.[c])}</td>` : `<td class="num" data-v="${sh}|${r.k}|${c}"></td>`).join('');
+    h+=`<tr class="${r.calc?'calc':''}"><td class="no">${r.no}</td><td>${esc(r.label)}</td>${cells}<td class="num" data-v="${sh}|${r.k}|e" style="font-weight:600"></td></tr>`;
+  }
+  if(sh==='s3') h+=`</table><div class="sum" id="sum3"></div><p class="hint">ข้อ 15 หักขาดทุนสะสมดึงจากรายการที่ 11 อัตโนมัติ (ไม่เกินกำไรสุทธิ)</p>`; else h+='</table>';
+  return h;
+}
+function s2HTML(){
+  const cs=st.s2.case||'1.1';
+  let h=`<p class="sub">หน่วย: บาท · ข้อ (1)-(2) ดึงจากรายการที่ 3 ข้อ 21 อัตโนมัติ</p><table class="t">`;
+  const row=(l,c,cl='')=>`<tr class="${cl}"><td>${l}</td><td class="num">${c}</td></tr>`;
+  h+=row('(1) กำไรสุทธิที่ต้องเสียภาษี (จากรายการที่ 3 ข้อ 21)','<span data-s2="c5"></span>','calc');
+  h+=row('(2) ขาดทุนสุทธิ (จากรายการที่ 3 ข้อ 21)','<span data-s2="c6"></span>','calc');
+  h+=row('(3) รายรับก่อนหักรายจ่าย (กรณีเสียภาษีจากยอดรายรับ)',mIn('s2.rev',st.s2.rev));
+  h+=`<tr class="grp"><td colspan="2">2. การคำนวณภาษี</td></tr>`;
+  h+=row('เลือกกรณีการคำนวณภาษี',`<select data-p="s2.case" data-re="1">${CASES.map(c=>`<option value="${c[0]}" ${c[0]===cs?'selected':''}>${esc(c[1])}</option>`).join('')}</select>`).replace('class="num"','class="num" style="width:430px"');
+  if(['1.3','1.4','1.5','1.6'].includes(cs)) h+=row('อัตราภาษี (%) ตามที่กฎหมายกำหนดสำหรับกรณีนี้',mIn('s2.rate'+cs,st.s2['rate'+cs]));
+  h+=row('ฐานภาษี','<span data-s2="base"></span>','calc');
+  h+=row('ภาษีที่คำนวณได้','<span data-s2="tax"></span>','calc');
+  h+=`<tr class="grp"><td colspan="2">3. หัก</td></tr>`;
+  for(const [k,l] of D2) h+=row(esc(l),mIn('s2.d'+k,st.s2['d'+k]));
+  h+=row('รวม (1) ถึง (5)','<span data-s2="ded"></span>','calc');
+  h+=row('(6) ภาษีที่ชำระแล้วตามแบบ ภ.ง.ด.50 (กรณียื่นเพิ่มเติม)',mIn('s2.c21',st.s2.c21));
+  h+=row('4. คงเหลือภาษีที่ชำระเพิ่มเติม','<span data-s2="add"></span>','calc');
+  h+=row('&nbsp;&nbsp;&nbsp;คงเหลือภาษีที่ชำระไว้เกิน','<span data-s2="over"></span>','calc');
+  h+=row('5. บวก เงินเพิ่ม (ถ้ามี)',mIn('s2.sur',st.s2.sur));
+  h+=row('6. รวมภาษีที่ชำระเพิ่มเติม','<span data-s2="pay"></span>','calc');
+  h+=row('&nbsp;&nbsp;&nbsp;รวมภาษีที่ชำระไว้เกิน','<span data-s2="over2"></span>','calc');
+  h+='</table><p class="hint">SME (1.2): กำไร 300,000 บาทแรกยกเว้น, ส่วนเกิน 300,000–1,000,000 อัตรา 15%, ส่วนเกิน 1,000,000 อัตรา 20% · ข้อ (4) ในไฟล์ต้นแบบเขียนว่า ภ.ง.ด.5 แต่ภาษีที่ชำระล่วงหน้ากลางปีของนิติบุคคลคือ ภ.ง.ด.51 จึงปรับข้อความให้ถูกต้อง</p>';
+  return h;
+}
+function s11HTML(){
+  let h=`<p class="sub">ขาดทุนสุทธิที่ปรับปรุงตามประมวลรัษฎากรแล้ว ยกมาได้ไม่เกิน 5 รอบ · ผลรวม "ใช้หักในรอบนี้" จะไปหักในรายการที่ 3 ข้อ 15</p>
+  <table class="t"><tr><th>#</th><th>รอบระยะเวลาบัญชี</th><th>ขาดทุนยกมา<br>ยกเว้น/สิทธิประโยชน์</th><th>ขาดทุนยกมา<br>ที่ต้องเสียภาษี</th><th>ใช้หักรอบนี้<br>ยกเว้น</th><th>ใช้หักรอบนี้<br>ที่ต้องเสียภาษี</th><th>ตรวจสอบ</th></tr>`;
+  st.s11.forEach((r,i)=>{ h+=`<tr><td class="no">${i+1}</td><td><input class="txt" data-p="s11.${i}.p" value="${esc(r.p)}" placeholder="เช่น 1 ม.ค.65 - 31 ธ.ค.65"></td>`+['c','d','e','f'].map(c=>`<td class="num" style="width:120px">${mIn('s11.'+i+'.'+c,r[c])}</td>`).join('')+`<td data-chk="${i}" style="color:var(--bad);font-size:12px"></td></tr>`; });
+  h+=`<tr class="calc"><td></td><td>รวม</td><td class="num" data-t11="c"></td><td class="num" data-t11="d"></td><td class="num" data-t11="e"></td><td class="num" data-t11="f"></td><td></td></tr></table>`;
+  return h;
+}
+function s12HTML(){
+  let h=`<p class="sub">หน่วย: บาท · ผลรวมและการตรวจสมดุลคำนวณอัตโนมัติ</p><table class="t"><tr><th>ลำดับ</th><th>รายการ</th><th>จำนวนเงิน (บาท)</th></tr>`;
+  let n=0;
+  for(const [k,l,sub] of BS){
+    if(['A','B'].includes(k)) h+=`<tr class="grp"><td colspan="3">${esc(l)}</td></tr>`;
+    else if(sub){ n=0; h+=`<tr class="grp"><td class="no">${k}</td><td colspan="2">${esc(l)}</td></tr>`; }
+    else if(/^[ale]\d$/.test(k)){ n++; h+=`<tr><td class="no">-${n}</td><td>${esc(l)}</td><td class="num">${mIn('s12.'+k,st.s12[k])}</td></tr>`; }
+    else h+=`<tr class="calc"><td></td><td>${esc(l)}</td><td class="num" data-bs="${k}"></td></tr>`;
+  }
+  h+=`<tr><td></td><td>ทุนจดทะเบียน (บาท)</td><td class="num">${mIn('s12.reg',st.s12.reg)}</td></tr>
+  <tr class="calc"><td></td><td>ตรวจสอบ: สินทรัพย์ - (หนี้สิน + ส่วนของผู้ถือหุ้น)</td><td class="num" data-bs="diff"></td></tr>
+  <tr><td></td><td>ผลการตรวจสอบ</td><td class="num" id="bschk"></td></tr></table>
+  <h2 style="margin-top:20px;font-size:16px">รายละเอียดเอกสารแนบ ภ.ง.ด.50</h2><table class="t"><tr><th>เอกสาร</th><th>จำนวน (ฉบับ/เล่ม)</th><th>จำนวน (แผ่น)</th></tr>`;
+  ['1. งบดุล','2. บัญชีทำการและบัญชีกำไรขาดทุน','3. งบกระแสเงินสด','4. อื่นๆ (ระบุ)'].forEach((l,i)=>{ h+=`<tr><td>${l}${i==3?` <input class="txt" style="width:55%" data-p="att.o" value="${esc(st.att.o||'')}">`:''}</td><td><input class="txt" style="text-align:right" data-p="att.${i}a" value="${esc(st.att[i+'a']||'')}"></td><td><input class="txt" style="text-align:right" data-p="att.${i}b" value="${esc(st.att[i+'b']||'')}"></td></tr>`; });
+  return h+'</table>';
+}
+function noticeHTML(){
+  let h=`<p class="sub">กรรมการ/ผู้เป็นหุ้นส่วน/ผู้จัดการ แจ้งข้อความตามแบบ</p><table class="t"><tr><th>#</th><th>ข้อความที่แจ้ง</th><th style="width:100px">มี / ไม่มี</th><th style="width:30%">เพราะ (ระบุเหตุผลหากเลือก 'มี')</th></tr>`;
+  NOTICE.forEach((t,i)=>{ const v=st.notice['q'+i]||''; h+=`<tr><td class="no">${i+1}</td><td>${esc(t)}${i==4?' <small>(ข้อนี้ "ไม่มี" = ไม่ครบถ้วน)</small>':''}</td><td><select data-p="notice.q${i}"><option value=""></option><option ${v==='มี'?'selected':''}>มี</option><option ${v==='ไม่มี'?'selected':''}>ไม่มี</option></select></td><td><input class="txt" data-p="notice.r${i}" value="${esc(st.notice['r'+i]||'')}"></td></tr>`; });
+  return h+`</table><div class="form2" style="margin-top:14px">${fld('notice.signer','ชื่อผู้ลงชื่อ (กรรมการ/ผู้เป็นหุ้นส่วน/ผู้จัดการ)')}${fld('notice.date','วันที่','date')}</div>`;
+}
+function bind(){
+  document.querySelectorAll('#main [data-p]').forEach(el=>{
+    const p=el.dataset.p; const isMoney=el.classList.contains('money');
+    const upd=()=>{ let v=el.value; if(p.startsWith('d.')){ const a=p.split('.'); const key=a[1]+'.'+a[2]; (st.d[key]=st.d[key]||{})[a[3]]=v; } else setp(p,v); save(); if(p==='cover.tin') tinMsg(); if(el.dataset.re) render(); else refresh(); };
+    el.addEventListener('input',upd); el.addEventListener('change',upd);
+    if(isMoney){ el.addEventListener('blur',()=>{ if(el.value.trim()==='') return; const n=N(el.value); el.value=n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); upd(); }); el.addEventListener('focus',()=>{ el.value=el.value.replace(/,/g,''); if(N(el.value)===0&&/^0(\.0+)?$/.test(el.value)) el.value=''; el.select(); }); }
+  });
+}
+function tinMsg(){ const e=$('#tinchk'); if(!e) return; const t=st.cover.tin||''; e.innerHTML = !t?'' : tinOK(t)?' <span class="badge ok">เลขถูกต้อง</span>':' <span class="badge bad">เลข 13 หลักไม่ผ่านการตรวจ</span>'; }
+function refresh(){
+  for(const k in cache) delete cache[k];
+  document.querySelectorAll('[data-v]').forEach(td=>{ const [sh,k,c]=td.dataset.v.split('|'); td.textContent=money(val(sh,k,c)); });
+  const o=s2(), b=bs();
+  document.querySelectorAll('[data-s2]').forEach(e=>{ const k=e.dataset.s2; e.textContent=money(k==='over2'?o.over:o[k]); });
+  document.querySelectorAll('[data-bs]').forEach(e=>e.textContent=money(b[e.dataset.bs]));
+  const bc=$('#bschk'); if(bc){ const okb=Math.abs(b.diff)<0.005; bc.innerHTML=`<span class="badge ${okb?'ok':'bad'}">${okb?'งบดุลสมดุล':'งบดุลไม่สมดุล - โปรดตรวจสอบ'}</span>`; }
+  ['c','d','e','f'].forEach(c=>{ const e=document.querySelector(`[data-t11="${c}"]`); if(e) e.textContent=money(st.s11.reduce((a,r)=>a+N(r[c]),0)); });
+  st.s11.forEach((r,i)=>{ const e=document.querySelector(`[data-chk="${i}"]`); if(e) e.textContent=(N(r.e)>N(r.c)||N(r.f)>N(r.d))?'ใช้เกินยอดยกมา':''; });
+  const sm=(id)=>{ const e=$(id); if(!e) return; const okb=Math.abs(b.diff)<0.005;
+    e.innerHTML=`<div><small>กำไรสุทธิที่ต้องเสียภาษี</small><b>${money(o.c5,false)}</b></div><div><small>ขาดทุนสุทธิ</small><b>${money(o.c6,false)}</b></div><div><small>ภาษีที่คำนวณได้</small><b>${money(o.tax,false)}</b></div><div><small>ภาษีที่ชำระเพิ่มเติม (รวมเงินเพิ่ม)</small><b>${money(o.pay,false)}</b></div><div><small>ภาษีที่ชำระไว้เกิน</small><b>${money(o.over,false)}</b></div><div><small>ตรวจสอบงบดุล</small><b class="${okb?'':'bad'}" style="font-size:15px">${okb?'งบดุลสมดุล':'ไม่สมดุล'}</b></div>`; };
+  sm('#sumcover'); sm('#sum3'); tinMsg();
+}
+
+/* ====================== PDF (หน้าพิมพ์) ====================== */
+function buildPrint(){
+  const c=st.cover, o=s2(), b=bs();
+  const head=(t)=>`<h2>${esc(t)}</h2><div class="co">${esc(c.name||'(ยังไม่ระบุชื่อบริษัท)')} · เลขประจำตัวผู้เสียภาษีอากร ${esc(c.tin||'-')}<br>รอบระยะเวลาบัญชี ${esc(thDate(c.from)||'..........')} ถึง ${esc(thDate(c.to)||'..........')}</div>`;
+  const kv=(a)=>`<table class="kv">${a.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v||'')}</td></tr>`).join('')}</table>`;
+  let pg=[];
+  pg.push(`<section class="pg"><h2>แบบแสดงรายการภาษีเงินได้นิติบุคคล (ภ.ง.ด.50)</h2><div class="co">ตามมาตรา 68 และ 69 แห่งประมวลรัษฎากร</div>
+  ${kv([['ชื่อบริษัท/ห้างหุ้นส่วนนิติบุคคล',c.name],['เลขประจำตัวผู้เสียภาษีอากร',c.tin],['อาคาร / ห้องเลขที่ / ชั้นที่',c.a1],['หมู่บ้าน / เลขที่ / หมู่ที่ / ตรอก-ซอย',c.a2],['ถนน / ตำบล-แขวง',c.a3],['อำเภอ-เขต / จังหวัด / รหัสไปรษณีย์',c.a4],['โทรศัพท์ / เว็บไซต์',c.tel],['รอบระยะเวลาบัญชี ตั้งแต่วันที่',thDate(c.from)],['ถึงวันที่',thDate(c.to)],['ประเภทการยื่น',(c.type||'')+(c.type==='ยื่นเพิ่มเติม'&&c.n?' ครั้งที่ '+c.n:'')],['สถานภาพของบริษัท/ห้างฯ',c.status],['กิจการที่ประกอบ (เรียงตามรายได้)',c.biz]])}
+  <h2 style="margin-top:16pt;text-align:left;font-size:12.5pt">สรุปผลจากแบบ</h2>
+  <table><tr><td>กำไรสุทธิที่ต้องเสียภาษี</td><td class="n">${money(o.c5,false)}</td></tr><tr><td>ขาดทุนสุทธิ</td><td class="n">${money(o.c6,false)}</td></tr><tr><td>ภาษีที่คำนวณได้</td><td class="n">${money(o.tax,false)}</td></tr><tr><td>ภาษีที่ชำระเพิ่มเติม (รวมเงินเพิ่ม)</td><td class="n">${money(o.pay,false)}</td></tr><tr><td>ภาษีที่ชำระไว้เกิน</td><td class="n">${money(o.over,false)}</td></tr><tr><td>ตรวจสอบงบดุล</td><td class="n">${Math.abs(b.diff)<0.005?'งบดุลสมดุล':'งบดุลไม่สมดุล'}</td></tr></table></section>`);
+  const s1=st.s1;
+  if(Object.values(s1).some(Boolean)) pg.push(`<section class="pg">${head(TITLES.s1)}${kv([['1. ตามบัตรส่งเสริมการลงทุนเลขที่',s1.no],['ลงวันที่',thDate(s1.date)],['2. กิจการที่ได้รับการส่งเสริมการลงทุน',s1.biz],['รหัส ISIC',s1.isic],['ได้รับสิทธิประโยชน์',s1.right],['ระยะเวลา ตั้งแต่',thDate(s1.from)],['ระยะเวลา ถึง',thDate(s1.to)],['กิจการอื่นที่ไม่ได้รับการส่งเสริมการลงทุน',s1.other]])}</section>`);
+  const cs=st.s2.case||'1.1', csl=CASES.find(x=>x[0]===cs)[1];
+  const r2=(l,v,cl='')=>`<tr class="${cl}"><td>${l}</td><td class="n" style="width:150pt">${v}</td></tr>`;
+  pg.push(`<section class="pg">${head(TITLES.s2)}<table><tr><th>รายการ</th><th>จำนวนเงิน (บาท)</th></tr>
+  ${r2('(1) กำไรสุทธิที่ต้องเสียภาษี (จากรายการที่ 3 ข้อ 21)',money(o.c5))}${r2('(2) ขาดทุนสุทธิ (จากรายการที่ 3 ข้อ 21)',money(o.c6))}${r2('(3) รายรับก่อนหักรายจ่าย (กรณีเสียภาษีจากยอดรายรับ)',money(o.c7))}
+  <tr class="g"><td colspan="2">2. การคำนวณภาษี — กรณี ${esc(csl)}${o.rate!=null&&cs!=='1.1'&&cs!=='2'?' (อัตรา '+(o.rate*100)+'%)':''}</td></tr>
+  ${r2('ฐานภาษี',money(o.base))}${r2('ภาษีที่คำนวณได้',money(o.tax),'b')}
+  <tr class="g"><td colspan="2">3. หัก</td></tr>${D2.map(([k,l])=>r2(esc(l),money(N(st.s2['d'+k])))).join('')}${r2('รวม (1) ถึง (5)',money(o.ded),'b')}${r2('(6) ภาษีที่ชำระแล้วตามแบบ ภ.ง.ด.50 (กรณียื่นเพิ่มเติม)',money(o.c21))}
+  ${r2('4. คงเหลือภาษีที่ชำระเพิ่มเติม',money(o.add))}${r2('&nbsp;&nbsp;&nbsp;คงเหลือภาษีที่ชำระไว้เกิน',money(o.over))}${r2('5. บวก เงินเพิ่ม (ถ้ามี)',money(o.sur))}${r2('6. รวมภาษีที่ชำระเพิ่มเติม',money(o.pay),'b')}${r2('&nbsp;&nbsp;&nbsp;รวมภาษีที่ชำระไว้เกิน',money(o.over),'b')}</table></section>`);
+  for(const sh of TABLES){
+    pg.push(`<section class="pg">${head(TITLES[sh])}<table><tr><th style="width:34pt">ลำดับ</th><th>รายการ</th><th style="width:88pt">ยกเว้นภาษีเงินได้</th><th style="width:88pt">ต้องเสียภาษีเงินได้</th><th style="width:88pt">รวม</th></tr>`+
+    rows[sh].map(r=>r.grp?`<tr class="g"><td class="c">${r.no}</td><td colspan="4">${esc(r.label)}</td></tr>`:`<tr class="${r.bold?'b':''}"><td class="c">${r.no}</td><td>${esc(r.label)}</td><td class="n">${money(val(sh,r.k,'c'))}</td><td class="n">${money(val(sh,r.k,'d'))}</td><td class="n">${money(val(sh,r.k,'e'))}</td></tr>`).join('')+`</table></section>`);
+  }
+  const lt=['c','d','e','f'].map(k=>st.s11.reduce((a,r)=>a+N(r[k]),0));
+  pg.push(`<section class="pg">${head(TITLES.s11)}<table><tr><th>ลำดับ</th><th>รอบระยะเวลาบัญชี</th><th>ขาดทุนยกมา<br>ยกเว้น/สิทธิประโยชน์</th><th>ขาดทุนยกมา<br>ต้องเสียภาษี</th><th>ใช้หักรอบนี้<br>ยกเว้น</th><th>ใช้หักรอบนี้<br>ต้องเสียภาษี</th></tr>${st.s11.map((r,i)=>`<tr><td class="c">${i+1}</td><td>${esc(r.p)||'ตั้งแต่ ...... ถึง ......'}</td>${['c','d','e','f'].map(k=>`<td class="n">${money(N(r[k]))}</td>`).join('')}</tr>`).join('')}<tr class="b"><td></td><td>รวม</td>${lt.map(v=>`<td class="n">${money(v)}</td>`).join('')}</tr></table></section>`);
+  let bsr='',n=0; for(const [k,l,sub] of BS){ if(['A','B'].includes(k)) bsr+=`<tr class="g"><td colspan="3">${esc(l)}</td></tr>`; else if(sub){n=0;bsr+=`<tr class="g"><td class="c">${k}</td><td colspan="2">${esc(l)}</td></tr>`;} else if(!['TA','TL','TE','TLE'].includes(k)){n++;bsr+=`<tr><td class="c">-${n}</td><td>${esc(l)}</td><td class="n">${money(N(st.s12[k]))}</td></tr>`;} else bsr+=`<tr class="b"><td></td><td>${esc(l)}</td><td class="n">${money(b[k])}</td></tr>`; }
+  pg.push(`<section class="pg">${head(TITLES.s12)}<table><tr><th style="width:34pt">ลำดับ</th><th>รายการ</th><th style="width:110pt">จำนวนเงิน (บาท)</th></tr>${bsr}<tr><td></td><td>ทุนจดทะเบียน (บาท)</td><td class="n">${money(N(st.s12.reg))}</td></tr><tr class="b"><td></td><td>ตรวจสอบ: สินทรัพย์ - (หนี้สิน + ส่วนของผู้ถือหุ้น)</td><td class="n">${money(b.diff)}</td></tr></table>
+  <h2 style="margin-top:10pt;text-align:left;font-size:12pt">รายละเอียดเอกสารแนบ ภ.ง.ด.50</h2><table><tr><th>เอกสาร</th><th style="width:90pt">จำนวน (ฉบับ/เล่ม)</th><th style="width:90pt">จำนวน (แผ่น)</th></tr>${['1. งบดุล','2. บัญชีทำการและบัญชีกำไรขาดทุน','3. งบกระแสเงินสด','4. อื่นๆ (ระบุ) '+(st.att.o||'')].map((l,i)=>`<tr><td>${esc(l)}</td><td class="n">${esc(st.att[i+'a']||'')}</td><td class="n">${esc(st.att[i+'b']||'')}</td></tr>`).join('')}</table></section>`);
+  pg.push(`<section class="pg"><h2>แบบแจ้งข้อความของกรรมการ หรือผู้เป็นหุ้นส่วน หรือผู้จัดการ</h2><div class="co">${esc(c.name||'')}</div><table><tr><th style="width:28pt">#</th><th>ข้อความที่แจ้ง</th><th style="width:58pt">มี / ไม่มี</th><th style="width:30%">เพราะ</th></tr>${NOTICE.map((t,i)=>`<tr><td class="c">${i+1}</td><td>${esc(t)}</td><td class="c">${esc(st.notice['q'+i]||'')}</td><td>${esc(st.notice['r'+i]||'')}</td></tr>`).join('')}</table>
+  <div class="sign">ลงชื่อ ${esc(st.notice.signer||'................................................')} กรรมการ/ผู้เป็นหุ้นส่วน/ผู้จัดการ<br>วันที่ ${esc(thDate(st.notice.date)||'................................................')}</div></section>`);
+  $('#printRoot').innerHTML=pg.join('');
+}
+$('#bPdf').onclick=()=>{ for(const k in cache) delete cache[k]; buildPrint(); const old=document.title; document.title='ภงด50_'+(st.cover.name||'แบบ').replace(/\s+/g,'_'); setTimeout(()=>{ window.print(); document.title=old; },150); };
+window.addEventListener('beforeprint',()=>{ for(const k in cache) delete cache[k]; buildPrint(); });
+
+/* ====================== ไฟล์ข้อมูล ====================== */
+$('#bSave').onclick=()=>{ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(st,null,1)],{type:'application/json'})); a.download='pnd50-data.json'; a.click(); };
+$('#bOpen').onclick=()=>$('#fileIn').click();
+$('#fileIn').onchange=e=>{ const f=e.target.files[0]; if(!f) return; f.text().then(t=>{ try{ st=Object.assign(blank(),JSON.parse(t)); save(); render(); }catch(err){ alert('ไฟล์ไม่ถูกต้อง'); } }); e.target.value=''; };
+$('#bClear').onclick=()=>{ if(confirm('ล้างข้อมูลทั้งหมดที่กรอกไว้?')){ st=blank(); save(); render(); } };
+render();
+</script>
+</body>
+</html>
